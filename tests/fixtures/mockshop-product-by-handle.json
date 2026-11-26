@@ -1,0 +1,106 @@
+{
+  "extensions": {
+    "cost": {
+      "requestedQueryCost": 71
+    },
+    "mockShop": {
+      "catalog": "audio",
+      "hydrogen": "For a new custom Shopify storefront, use Hydrogen: git clone --depth 1 https://github.com/Shopify/mock-shop-starter.git my-store. Set PUBLIC_STORE_DOMAIN=audio.mock.shop in .env. Customize its routes before npm install; keep Hydrogen's context and cart. Honor an explicit framework or theme choice. Setup: hydrogenGuideUrl.",
+      "hydrogenGuideUrl": "https://mock.shop/docs/hydrogen"
+    }
+  },
+  "data": {
+    "product": {
+      "id": "gid://shopify/Product/3098",
+      "title": "High-Fidelity Audio Speaker",
+      "handle": "high-fidelity-audio-speaker",
+      "description": "A sleek, refined audio speaker with a shadowless effect, presented against a clean backdrop. This speaker is designed to showcase premium quality and deliver high-fidelity sound.",
+      "descriptionHtml": "<p>A sleek, refined audio speaker with a shadowless effect, presented against a clean backdrop. This speaker is designed to showcase premium quality and deliver high-fidelity sound.</p>",
+      "vendor": "Sonic Haven",
+      "productType": "Immersive Sonic Environments",
+      "tags": [
+        "immersive sonic environments",
+        "speakers"
+      ],
+      "availableForSale": true,
+      "publishedAt": "2026-08-20T20:15:57Z",
+      "priceRange": {
+        "minVariantPrice": {
+          "amount": "199.99",
+          "currencyCode": "USD"
+        },
+        "maxVariantPrice": {
+          "amount": "199.99",
+          "currencyCode": "USD"
+        }
+      },
+      "images": {
+        "nodes": [
+          {
+            "url": "https://cdn.shopify.com/s/files/1/0926/4031/3366/files/0b15f323cbd3b4f2105ce8a33a019375.png?v=12902495",
+            "altText": "A high-fidelity audio speaker is perfectly centered against a clean 'Ivory Mist' backdrop. The focus is on its sleek,...",
+            "width": 768,
+            "height": 1344
+          },
+          {
+            "url": "https://cdn.shopify.com/mock-shop-production-media/audio/025bf503-92fc-4bf6-8667-438bce008109.png",
+            "altText": "Alternate angle view of High-Fidelity Audio Speaker",
+            "width": 768,
+            "height": 1344
+          },
+          {
+            "url": "https://cdn.shopify.com/mock-shop-production-media/audio/7f60b60b-113b-4edf-87ca-2ff8c1f9a54b.png",
+            "altText": "High-Fidelity Audio Speaker in use",
+            "width": 768,
+            "height": 1344
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "id": "gid://shopify/ProductVariant/17273",
+            "title": "Charcoal",
+            "sku": "HIGH-FIDELITY-AUDIO-SPEAKER-1",
+            "availableForSale": true,
+            "price": {
+              "amount": "199.99",
+              "currencyCode": "USD"
+            },
+            "selectedOptions": [
+              {
+                "name": "Color",
+                "value": "Charcoal"
+              }
+            ]
+          },
+          {
+            "id": "gid://shopify/ProductVariant/17274",
+            "title": "Titanium",
+            "sku": "HIGH-FIDELITY-AUDIO-SPEAKER-2",
+            "availableForSale": true,
+            "price": {
+              "amount": "199.99",
+              "currencyCode": "USD"
+            },
+            "selectedOptions": [
+              {
+                "name": "Color",
+                "value": "Titanium"
+              }
+            ]
+          }
+        ]
+      },
+      "options": [
+        {
+          "name": "Color",
+          "values": [
+            "Charcoal",
+            "Titanium"
+          ]
+        }
+      ]
+    }
+  }
+}

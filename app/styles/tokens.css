@@ -1,0 +1,82 @@
+/* AUREL design tokens — Midnight Titanium.
+   Raw colour values live here only; components use semantic Tailwind utilities. */
+
+:root {
+  /* Palette — light sections */
+  --aurel-canvas: #f4f6f8;
+  --aurel-surface: #dce3e8;
+  --aurel-ink: #101820;
+  --aurel-ink-muted: #4a6278;
+  --aurel-accent: #24689e;
+  --aurel-accent-strong: #1c5280;
+  --aurel-line: rgb(16 24 32 / 16%);
+
+  /* Palette — dark sections */
+  --aurel-dark: #101820;
+  --aurel-dark-surface: #202b35;
+
+  /* Layout */
+  --content-max: 1440px;
+  --page-gutter: clamp(20px, 4.2vw, 64px);
+
+  /* 4px-based spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+}
+
+[data-theme="dark"] {
+  --aurel-canvas: #101820;
+  --aurel-surface: #202b35;
+  --aurel-ink: #f4f6f8;
+  --aurel-ink-muted: #9cb2c4;
+  --aurel-accent: #6fb0e6;
+  --aurel-accent-strong: #9ccbf0;
+  --aurel-line: rgb(244 246 248 / 18%);
+
+  /* Tailwind's semantic variables must also be re-bound here: a variable
+     referencing another variable is resolved at its definition point, so a
+     root-level `--color-ink: var(--aurel-ink)` would stay light forever. */
+  --color-canvas: var(--aurel-canvas);
+  --color-surface: var(--aurel-surface);
+  --color-ink: var(--aurel-ink);
+  --color-muted: var(--aurel-ink-muted);
+  --color-accent: var(--aurel-accent);
+  --color-accent-strong: var(--aurel-accent-strong);
+  --color-line: var(--aurel-line);
+}
+
+@theme {
+  --font-display: "Space Grotesk Variable", "Space Grotesk", sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--aurel-canvas);
+  --color-surface: var(--aurel-surface);
+  --color-ink: var(--aurel-ink);
+  --color-muted: var(--aurel-ink-muted);
+  --color-accent: var(--aurel-accent);
+  --color-accent-strong: var(--aurel-accent-strong);
+  --color-line: var(--aurel-line);
+  --color-dark: var(--aurel-dark);
+  --color-dark-surface: var(--aurel-dark-surface);
+
+  --text-display: clamp(5.5rem, 9vw, 7.5rem);
+  --text-section: clamp(3rem, 5vw, 4rem);
+  --text-page: clamp(3rem, 6vw, 4.5rem);
+  --text-product: clamp(1.375rem, 2vw, 2rem);
+  --text-body: clamp(0.9375rem, 0.6vw + 0.8rem, 1.0625rem);
+  --text-label: clamp(0.6875rem, 0.4vw + 0.6rem, 0.8125rem);
+
+  --tracking-display: -0.045em;
+  --tracking-label: 0.16em;
+}

@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+/node_modules/
+
+# React Router
+/.react-router/
+/build/
+
+# Test artefacts
+/playwright-report/
+/test-results/
+/coverage/
+
+# Local agent skill files (tooling, not application source)
+/.agents/

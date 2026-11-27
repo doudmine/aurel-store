@@ -74,5 +74,6 @@ imported by application code.
 - `docs/compatibility-rules.md`
 - `docs/motion.md`
 - `docs/qa-report.md`
+- `docs/cloudflare-workers.md` (future deployment readiness; no config added)
 
 **Never commit real tokens.** Rotate credentials that were shared in chat.

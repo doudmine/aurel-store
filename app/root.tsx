@@ -18,6 +18,10 @@ import { CartDrawer } from "~/components/commerce/CartDrawer";
 import { PageTransition } from "~/components/motion/PageTransition";
 import { Container } from "~/components/ui/Container";
 import { shopIdentityContext, storefrontContext } from "~/lib/context";
+import {
+  runtimeEnvContext,
+  runtimeEnvFromProcess,
+} from "~/lib/runtime-env";
 import { routeTemplates } from "~/lib/route-templates";
 import { handleRequest } from "~/lib/shopify";
 import { loadCartData } from "~/lib/cart-data.server";
@@ -26,16 +30,30 @@ import { brand } from "~/data/brand";
 import "./app.css";
 
 export const middleware: Route.MiddlewareFunction[] = [
-  ({ request, context }, next) =>
-    handleRequest(request, async (_request, storefrontClient) => {
-      context.set(storefrontContext, storefrontClient);
-      context.set(shopIdentityContext, {
-        shopId: process.env.SHOP_ID ?? "",
-        storefrontId: process.env.PUBLIC_STOREFRONT_ID ?? "0",
-        myshopifyDomain: process.env.PUBLIC_STORE_DOMAIN ?? "",
-      });
-      return next();
-    }),
+  ({ request, context }, next) => {
+    // Workers set this in the server entry; Node falls back to process.env.
+    let env: ReturnType<typeof runtimeEnvFromProcess>;
+    try {
+      env = context.get(runtimeEnvContext);
+    } catch {
+      env = runtimeEnvFromProcess();
+      context.set(runtimeEnvContext, env);
+    }
+
+    return handleRequest(
+      request,
+      async (_request, storefrontClient) => {
+        context.set(storefrontContext, storefrontClient);
+        context.set(shopIdentityContext, {
+          shopId: env.SHOP_ID,
+          storefrontId: env.PUBLIC_STOREFRONT_ID || "0",
+          myshopifyDomain: env.PUBLIC_STORE_DOMAIN,
+        });
+        return next();
+      },
+      env,
+    );
+  },
 ];
 
 export async function loader({ context, request }: Route.LoaderArgs) {

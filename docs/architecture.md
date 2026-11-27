@@ -58,6 +58,7 @@ Local: wishlist, comparison, builder rules, editorial content, UI preferences.
 
 ## Future deployment
 
-No Oxygen/Cloudflare config is installed. Server modules use Web APIs (`fetch`,
-`Request`, `Headers`) and centralized env access, which is compatible with a
-future Workers runtime in principle.
+No Cloudflare config is installed. `app/entry.server.tsx` uses only Web APIs,
+and runtime configuration is injected through `runtimeEnvContext` instead of
+module-level `process.env`. See `docs/cloudflare-workers.md` for the future
+Worker entry pattern.

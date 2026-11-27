@@ -3,18 +3,21 @@ import {
   createStorefrontClient,
 } from "@shopify/hydrogen";
 
-import { assertStorefrontEnv, serverEnv } from "~/lib/env.server";
+import type { RuntimeEnv } from "~/lib/runtime-env";
 
 /**
- * One public Storefront client per request.
- *
- * The supplied `shpat_…` credential is an Admin API token, not a Storefront
- * token, so this storefront intentionally uses the public Storefront token.
- * Public tokens are browser-safe and can read products, collections,
- * metafields and carts with the Headless channel's unauthenticated scopes.
+ * One public Storefront client per request. The environment is injected by the
+ * server entry, never read from module scope, so this works in Node and Workers.
  */
-export function createRequestStorefront(request: Pick<Request, "headers">) {
-  assertStorefrontEnv();
+export function createRequestStorefront(
+  request: Pick<Request, "headers">,
+  env: RuntimeEnv,
+) {
+  if (!env.PUBLIC_STORE_DOMAIN || !env.PUBLIC_STOREFRONT_API_TOKEN) {
+    throw new Error(
+      "Missing PUBLIC_STORE_DOMAIN or PUBLIC_STOREFRONT_API_TOKEN in runtime env.",
+    );
+  }
 
   return createStorefrontClient({
     type: "public",
@@ -23,10 +26,10 @@ export function createRequestStorefront(request: Pick<Request, "headers">) {
       i18n: { country: "US", language: "EN" },
     }),
     config: {
-      storeDomain: serverEnv.storeDomain,
-      publicStorefrontToken: serverEnv.storefrontToken,
-      storefrontId: serverEnv.storefrontId || undefined,
-      apiVersion: serverEnv.apiVersion,
+      storeDomain: env.PUBLIC_STORE_DOMAIN,
+      publicStorefrontToken: env.PUBLIC_STOREFRONT_API_TOKEN,
+      storefrontId: env.PUBLIC_STOREFRONT_ID || undefined,
+      apiVersion: env.STOREFRONT_API_VERSION,
       defaultTimeoutInMs: 10_000,
     },
   });

@@ -7,6 +7,7 @@ import {
 import { cartHandlers } from "~/lib/cart-handlers.server";
 import { routeTemplates } from "~/lib/route-templates";
 import { createRequestStorefront } from "~/lib/storefront";
+import type { RuntimeEnv } from "~/lib/runtime-env";
 
 /**
  * Runs Hydrogen's Shopify-owned routes before React Router, checks Shopify
@@ -15,8 +16,9 @@ import { createRequestStorefront } from "~/lib/storefront";
 export async function handleRequest(
   request: Request,
   next: (request: Request, storefrontClient: StorefrontClient) => Promise<Response>,
+  env: RuntimeEnv,
 ): Promise<Response> {
-  const storefrontClient = createRequestStorefront(request);
+  const storefrontClient = createRequestStorefront(request, env);
   const { requestContext } = storefrontClient;
 
   const shopifyResponse = handleShopifyRoutes({

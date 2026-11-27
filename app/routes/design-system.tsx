@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import type { Route } from "./+types/design-system";
+import { runtimeEnvContext } from "~/lib/runtime-env";
 import { Container } from "~/components/ui/Container";
 import { Button } from "~/components/ui/Button";
 import { ButtonLink } from "~/components/ui/ButtonLink";
@@ -13,10 +15,9 @@ import { Modal } from "~/components/ui/Modal";
 import { ProductCard } from "~/components/commerce/ProductCard";
 import { CollectionCard } from "~/components/editorial/CollectionCard";
 import { EditorialCard } from "~/components/editorial/EditorialCard";
-import { serverEnv } from "~/lib/env.server";
 
-export function loader() {
-  if (serverEnv.isProduction) {
+export function loader({ context }: Route.LoaderArgs) {
+  if (context.get(runtimeEnvContext)?.mode === "production") {
     throw new Response("Not Found", { status: 404 });
   }
   return null;

@@ -13,6 +13,10 @@
 /test-results/
 /coverage/
 
+# Cloudflare local state and dry-run output
+/.wrangler/
+/dist-worker/
+
 # Local agent skill files (tooling, not application source)
 /.agents/
 

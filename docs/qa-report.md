@@ -45,6 +45,17 @@ domain. This is not an application issue; no checkout was bypassed or simulated.
 - No Playwright, no device lab, no Lighthouse field run (per project decision).
 - Customer accounts were intentionally not implemented.
 
+## Deployed Worker verification
+
+Live at `https://aurel-store.driss-oudmine.workers.dev`:
+
+- 9 key routes checked: real products/brands/MAD prices rendered, 200 statuses.
+- `/design-system` and unknown paths returned 404; `/api/cart` returned `{"cart":null}`; `/admin` redirected to Shopify.
+- Static assets and Shopify standard-actions script loaded from the Worker.
+- Store password still blocks real checkout completion (store-side setting).
+
+See `docs/cloudflare-workers.md` for full deployment details.
+
 ## Security
 
 - No credentials are committed. `.env` is gitignored; `.env.example` contains

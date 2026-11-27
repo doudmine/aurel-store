@@ -11,14 +11,14 @@ const allDependencies = {
 };
 
 describe("dependency discipline", () => {
-  it("uses Hydrogen but not deployment, browser-automation or 3D stacks", () => {
+  it("uses Hydrogen and Wrangler, but no browser-automation or 3D stacks", () => {
     expect(allDependencies).toHaveProperty("@shopify/hydrogen");
+    expect(allDependencies).toHaveProperty("wrangler");
     for (const forbidden of [
       "playwright",
       "@playwright/test",
       "@shopify/hydrogen-react",
       "@shopify/mini-oxygen",
-      "wrangler",
       "three",
       "@react-three/fiber",
     ]) {

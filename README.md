@@ -31,6 +31,9 @@ npm install
 | `npm run seed:catalog` | One-off Admin API catalogue seeding |
 | `npm run seed:catalog:dry` | Preview seeding without API calls |
 | `npm run verify:storefront` | Live read-only Hydrogen query against the store |
+| `npm run deploy:dry` | Build and bundle-check the Worker |
+| `npm run deploy` | Build and publish to Cloudflare Workers |
+| `npm run tail` | Stream live Worker logs |
 
 ## Architecture
 
@@ -65,6 +68,12 @@ See `.env.example`. `PUBLIC_STORE_DOMAIN`, `PUBLIC_STOREFRONT_API_TOKEN`,
 the storefront. Admin credentials (`SHOPIFY_CLIENT_ID`/`SHOPIFY_CLIENT_SECRET`
 or `ADMIN_API_TOKEN`) are used **only** by `npm run seed:catalog` and are never
 imported by application code.
+
+## Deployment
+
+Deployed to Cloudflare Workers at `https://aurel-store.driss-oudmine.workers.dev`.
+See `docs/cloudflare-workers.md` for configuration, secret rotation and the
+store password limitation.
 
 ## Documentation
 

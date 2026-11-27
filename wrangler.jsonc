@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aurel-store",
+  // Small Worker entry that injects runtime env into React Router context.
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./build/client"
+  },
+  // Non-sensitive values only. The Storefront API token is a Worker secret.
+  "vars": {
+    "PUBLIC_STORE_DOMAIN": "aurel-cxfwrvnt.myshopify.com",
+    "PUBLIC_STOREFRONT_ID": "438337",
+    "SHOP_ID": "gid://shopify/Shop/110312063345",
+    "STOREFRONT_API_VERSION": "2026-10",
+    "MODE": "production"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

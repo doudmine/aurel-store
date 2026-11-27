@@ -2,8 +2,8 @@ import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 
 import type { Route } from "./+types/home";
-import { collectionService } from "~/commerce/services/collections.server";
-import { productService } from "~/commerce/services/products.server";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { brands } from "~/commerce/adapters/local/catalog-overlay";
 import { articles } from "~/data/editorial";
 import { Container } from "~/components/ui/Container";
@@ -27,7 +27,9 @@ export function meta() {
   ];
 }
 
-export async function loader() {
+export async function loader({ context }: Route.LoaderArgs) {
+  const { products: productService, collections: collectionService } =
+    servicesFor(context.get(storefrontContext));
   const [collections, featured] = await Promise.all([
     collectionService.list(),
     productService.list({ first: 8 }),
@@ -90,9 +92,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 what it reveals — not what it declares.
               </p>
               <p className="mt-6 max-w-[58ch] text-muted">
-                This is a demonstration storefront built on sample catalogue
-                data. Product imagery and illustrative specifications are used
-                to explore the experience.
+                Products, prices and availability come from the connected
+                Shopify store, while the editorial pages remain independent.
               </p>
               <Link
                 to="/about"

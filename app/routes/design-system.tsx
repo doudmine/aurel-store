@@ -30,13 +30,13 @@ const sampleProduct = {
   available: true,
   badge: "Featured",
   image: {
-    src: "https://cdn.shopify.com/mock-shop-production-media/audio/87689493-35d7-461c-beb9-cd0763e1b5f8.png",
+    src: "https://cdn.shopify.com/s/files/1/1103/1206/3345/files/c31290d54b80dcddd9ebd74f132b18ac.jpg?v=1795754801",
     alt: "Studio monitor photographed in a listening room",
     width: 768,
     height: 1344,
   },
   hoverImage: {
-    src: "https://cdn.shopify.com/mock-shop-production-media/audio/12d9c7ed-5aba-4345-93bc-32e4ea949e86.png",
+    src: "https://cdn.shopify.com/s/files/1/1103/1206/3345/files/87689493-35d7-461c-beb9-cd0763e1b5f8.jpg?v=1795754802",
     alt: "",
   },
 };

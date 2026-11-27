@@ -4,7 +4,7 @@ import { Menu, Search, ShoppingBag, X } from "lucide-react";
 
 import { brand } from "~/data/brand";
 import { primaryNavigation } from "~/data/navigation";
-import { useCart } from "~/hooks/useCart";
+import { useCart } from "~/lib/cart";
 import { useUIStore } from "~/store/ui";
 import { Container } from "~/components/ui/Container";
 import { MobileNav } from "~/components/layout/MobileNav";
@@ -13,7 +13,7 @@ import { cn } from "~/lib/cn";
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const { totalQuantity } = useCart();
+  const totalQuantity = useCart((state) => state.data.totalQuantity ?? 0);
   const setCartOpen = useUIStore((state) => state.setCartOpen);
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import type { Route } from "./+types/collections._index";
-import { collectionService } from "~/commerce/services/collections.server";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { Container } from "~/components/ui/Container";
 import { Breadcrumbs } from "~/components/ui/Breadcrumbs";
 import { CollectionCard } from "~/components/editorial/CollectionCard";
@@ -9,7 +10,9 @@ export function meta() {
   return [{ title: "Collections — AUREL" }];
 }
 
-export async function loader() {
+export async function loader({ context }: Route.LoaderArgs) {
+  const { collections: collectionService } =
+    servicesFor(context.get(storefrontContext));
   const collections = await collectionService.list();
   return {
     collections: collections.map((collection) => ({

@@ -1,18 +1,16 @@
 # System builder compatibility rules
 
-These rules are implemented in `app/commerce/adapters/local/compatibility.ts`.
-They read **only** explicit fields from `app/commerce/adapters/local/specs.sample.ts`,
-which is fictional illustrative sample data. A missing value always produces
-`unknown`; the builder never infers compatibility from absence of data.
+Rules live in `app/commerce/adapters/local/compatibility.ts`. They read only
+explicit audio specification fields. For the live store those values come from
+Shopify product metafields (`custom.*`) mapped into `AudioSpecs`; products
+without metafields have `specs: null`. Missing data always produces `unknown`.
 
 | Check | Applies when | Rule | Result |
 | --- | --- | --- | --- |
-| Impedance | Loudspeaker and amplifier are selected | Parse the speaker's `impedance` and the amplifier's `supportedImpedance` range. Speaker value inside the range → compatible; outside → caution. | `compatible` / `caution` / `unknown` |
-| Power headroom | Both publish power figures | Amplifier watts ÷ speaker watts between 0.5 and 2 → compatible; otherwise caution. This is a conservative sanity check, not a performance prediction. | `compatible` / `caution` / `unknown` |
-| Phono stage | Analog source and amplifier are selected | Amplifier `hasPhonoInput === true` → compatible; `false` → caution (external stage needed); absent → unknown. | `compatible` / `caution` / `unknown` |
+| Impedance | Loudspeaker and amplifier selected | Parse speaker `impedance` and amplifier `supportedImpedance`; inside range → compatible, outside → caution. | compatible / caution / unknown |
+| Power headroom | Both publish power figures | Amplifier watts ÷ speaker watts between 0.5 and 2 → compatible, otherwise caution. Conservative sanity check only. | compatible / caution / unknown |
+| Phono stage | Analog source and amplifier selected | Amplifier `hasPhonoInput` true → compatible; false → caution; absent → unknown. | compatible / caution / unknown |
 
-Accessories have no compatibility rule; they are included in the estimated
-total only.
-
-These checks are deliberately narrow. They do not claim real-world
-compatibility, and the UI labels all specifications as fictional sample data.
+The builder itself remains a local feature. Its product choices now reference
+real Shopify handles and variant IDs, and "add system to cart" submits Hydrogen
+cart forms for the selected products.

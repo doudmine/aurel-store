@@ -22,8 +22,6 @@ export default [
     route("wishlist", "routes/wishlist.tsx"),
     route("compare", "routes/compare.tsx"),
     route("build", "routes/build.tsx"),
-    route("checkout", "routes/checkout.tsx"),
-    route("checkout/confirmation", "routes/checkout.confirmation.tsx"),
   ]),
 
   layout("layouts/editorial.tsx", [

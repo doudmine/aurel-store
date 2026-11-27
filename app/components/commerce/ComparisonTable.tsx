@@ -1,6 +1,5 @@
 import { X } from "lucide-react";
 
-import { brandName } from "~/commerce/adapters/local/catalog-overlay";
 import { formatMoney } from "~/lib/money";
 import type { AudioSpecs, Product } from "~/commerce/models/product";
 
@@ -59,7 +58,7 @@ export function ComparisonTable({ products, onRemove }: ComparisonTableProps) {
                       {product.title}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      {brandName(product.brandHandle)}
+                      {product.brand}
                     </p>
                   </div>
                   <button

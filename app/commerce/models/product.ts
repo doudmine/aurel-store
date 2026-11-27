@@ -42,6 +42,8 @@ export type Product = {
   title: string;
   vendor: string;
   brandHandle: string;
+  /** Display brand name, normalized from Shopify vendor/metafield. */
+  brand: string;
   description: string;
   descriptionHtml: string | null;
   category: CategoryId;
@@ -53,10 +55,10 @@ export type Product = {
   options: ProductOption[];
   available: boolean;
   specs: AudioSpecs | null;
-  specsSource: "sample-overlay" | "none";
+  specsSource: "shopify-metafields" | "sample-overlay" | "none";
   relatedHandles: string[];
   publishedAt: string | null;
-  isSampleData: true;
+  isSampleData: boolean;
 };
 
 export type ProductSortKey =

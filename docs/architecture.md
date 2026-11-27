@@ -2,64 +2,62 @@
 
 ## Runtime
 
-React Router **framework mode** with SSR enabled (`react-router.config.ts`),
-Vite, TypeScript, Tailwind CSS v4. Entry points are `app/root.tsx` and
-`app/routes.ts`; route modules live in `app/routes/` and use generated
-`Route.*` types from `./+types/...`.
+React Router 8 framework mode with SSR, Vite, TypeScript and Tailwind 4.
+Hydrogen 2026.10.3 is a server-handler library layered into the existing app;
+React Router remains the framework.
 
-## Layers
+## Request lifecycle
 
 ```
-Route loaders / actions
-        ↓
-commerce/services/*.server.ts   (route-facing API)
-        ↓
-CommerceAdapter interfaces       (app/commerce/adapters/types.ts)
-        ↓
-MockShopAdapter                  (GraphQL + normalisation)
-        ↓
-internal models                  (app/commerce/models/*)
-
-Client-only state (Zustand): cart, wishlist, comparison, UI overlays
+Request
+  → root middleware: handleRequest() creates Hydrogen Storefront client
+  → handleShopifyRoutes() answers Shopify-owned routes (/api/cart, /checkout…)
+  → React Router loader/action with client in context
+  → handleShopifyRedirects() on 404
+  → requestContext.applyResponseHeaders()
 ```
 
-- UI never imports GraphQL documents or Shopify response shapes.
-- `.server.ts` modules are loader/action-only.
-- Environment access is isolated in `app/lib/env.server.ts`.
-- `app/commerce/index.ts` is the single adapter composition root.
+Shop identity and the Storefront client are stored in React Router context by
+root middleware; no server-only module is imported by client-shared route code.
 
-## Routes
+## Commerce layers
 
-`app/routes.ts` uses nested layouts:
+```
+route loader → commerce/services/* → CommerceAdapter → ShopifyAdapter
+                                                   → Hydrogen StorefrontClient
+                                                   → internal models → UI
+```
 
-- `storefront` — products, collections, brands, search, cart, wishlist,
-  comparison, builder, checkout.
-- `editorial` — journal, guides, about, contact.
-- root — home, design-system preview (dev only), catch-all 404.
+`app/commerce/index.ts` builds the adapter from the request's client. GraphQL
+documents and mappers live only under `app/commerce/adapters/shopify/`.
 
-Data routes use loaders; the checkout uses an action. Client stores handle
-local interactions and persistence.
+## Cart / checkout
 
-## Design system
-
-Tokens live only in `app/styles/tokens.css`; components use semantic Tailwind
-utilities. `app/styles/global.css` provides base styles, layout utilities and
-reduced-motion behaviour. Primitives are in `app/components/ui/`, composed
-components in `commerce/`, `editorial/`, `layout/` and `motion/`.
+- `app/lib/cart-handlers.server.ts` registers Hydrogen `/api/cart`.
+- `app/lib/cart.ts` derives typed `CartProvider`, `useCart`, `useCartForm` etc.
+- Root `Layout` renders `CartProvider` around all cart consumers and
+  `ShopifyScripts` in `<head>` so cart standard actions work.
+- Cart drawer and `/cart` use Hydrogen line-item forms, pending state and
+  Shopify-returned totals.
+- Checkout is a plain link to `cart.checkoutUrl`; simulated order routes removed.
 
 ## State boundaries
 
-| State | Owner | Persistence |
-| --- | --- | --- |
-| Catalogue, collections, articles | Route loaders | Server cache (production, 60s) |
-| Cart | Zustand `useCartStore` | localStorage `aurel-cart` |
-| Wishlist | Zustand `useWishlistStore` | localStorage `aurel-wishlist` |
-| Comparison | Zustand `useComparisonStore` | localStorage `aurel-comparison` |
-| Overlays | Zustand `useUIStore` | none |
-| Builder slots | Route-local React state | none |
+| State | Owner |
+| --- | --- |
+| Catalogue, collections, cart | Shopify via loaders / Hydrogen cart store |
+| Wishlist, comparison, UI overlays | Local Zustand stores |
+| Builder slots | Route-local React state |
+| Editorial articles | Local data modules |
 
-## Motion
+## Local vs Shopify
 
-See `docs/motion.md`. Compatibility rules are documented in
-`docs/compatibility-rules.md`; Hydrogen migration notes in
-`docs/hydrogen-migration.md`.
+Shopify-powered: products, collections, variants, prices, images, availability,
+metafields, search, cart, checkout.
+Local: wishlist, comparison, builder rules, editorial content, UI preferences.
+
+## Future deployment
+
+No Oxygen/Cloudflare config is installed. Server modules use Web APIs (`fetch`,
+`Request`, `Headers`) and centralized env access, which is compatible with a
+future Workers runtime in principle.

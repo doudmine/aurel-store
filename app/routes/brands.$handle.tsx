@@ -1,8 +1,8 @@
 import { isRouteErrorResponse, Link } from "react-router";
 
 import type { Route } from "./+types/brands.$handle";
-import { brands } from "~/commerce/adapters/local/catalog-overlay";
-import { productService } from "~/commerce/services/products.server";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { Container } from "~/components/ui/Container";
 import { Breadcrumbs } from "~/components/ui/Breadcrumbs";
 import { ProductGrid } from "~/components/commerce/ProductGrid";
@@ -16,17 +16,22 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
-  const brand = brands.find((item) => item.handle === params.handle);
-  if (!brand) throw new Response("Brand not found", { status: 404 });
+export async function loader({ params, context }: Route.LoaderArgs) {
+  const { products: productService } = servicesFor(context.get(storefrontContext));
+  const catalogue = await productService.list({ first: 50 });
+  const match = catalogue.items.find((item) => item.brandHandle === params.handle);
+  if (!match) throw new Response("Brand not found", { status: 404 });
 
   const products = await productService.list({
     first: 50,
-    brand: brand.handle,
+    brand: params.handle,
   });
 
   return {
-    brand: { name: brand.name, description: brand.description },
+    brand: {
+      name: match.brand,
+      description: `Products by ${match.brand} in the current catalogue.`,
+    },
     products: products.items.map(toProductCardData),
   };
 }

@@ -2,8 +2,8 @@ import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 
 import type { Route } from "./+types/brands._index";
-import { brands } from "~/commerce/adapters/local/catalog-overlay";
-import { productService } from "~/commerce/services/products.server";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { Container } from "~/components/ui/Container";
 import { Breadcrumbs } from "~/components/ui/Breadcrumbs";
 
@@ -11,14 +11,27 @@ export function meta() {
   return [{ title: "Brands — AUREL" }];
 }
 
-export async function loader() {
+export async function loader({ context }: Route.LoaderArgs) {
+  const { products: productService } = servicesFor(context.get(storefrontContext));
   const catalogue = await productService.list({ first: 50 });
+
+  const grouped = new Map<string, { handle: string; name: string; count: number }>();
+  for (const product of catalogue.items) {
+    const existing = grouped.get(product.brandHandle);
+    if (existing) existing.count += 1;
+    else {
+      grouped.set(product.brandHandle, {
+        handle: product.brandHandle,
+        name: product.brand,
+        count: 1,
+      });
+    }
+  }
+
   return {
-    brands: brands.map((brand) => ({
+    brands: Array.from(grouped.values()).map((brand) => ({
       ...brand,
-      count: catalogue.items.filter(
-        (product) => product.brandHandle === brand.handle,
-      ).length,
+      description: `Products by ${brand.name} in the current catalogue.`,
     })),
   };
 }

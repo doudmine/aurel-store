@@ -1,4 +1,5 @@
 import { MotionConfig } from "motion/react";
+import { ShopifyScripts } from "@shopify/hydrogen/react";
 import {
   isRouteErrorResponse,
   Links,
@@ -6,6 +7,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -15,8 +17,34 @@ import { Footer } from "~/components/layout/Footer";
 import { CartDrawer } from "~/components/commerce/CartDrawer";
 import { PageTransition } from "~/components/motion/PageTransition";
 import { Container } from "~/components/ui/Container";
+import { shopIdentityContext, storefrontContext } from "~/lib/context";
+import { routeTemplates } from "~/lib/route-templates";
+import { handleRequest } from "~/lib/shopify";
+import { loadCartData } from "~/lib/cart-data.server";
+import { CartProvider } from "~/lib/cart";
 import { brand } from "~/data/brand";
 import "./app.css";
+
+export const middleware: Route.MiddlewareFunction[] = [
+  ({ request, context }, next) =>
+    handleRequest(request, async (_request, storefrontClient) => {
+      context.set(storefrontContext, storefrontClient);
+      context.set(shopIdentityContext, {
+        shopId: process.env.SHOP_ID ?? "",
+        storefrontId: process.env.PUBLIC_STOREFRONT_ID ?? "0",
+        myshopifyDomain: process.env.PUBLIC_STORE_DOMAIN ?? "",
+      });
+      return next();
+    }),
+];
+
+export async function loader({ context, request }: Route.LoaderArgs) {
+  const storefrontClient = context.get(storefrontContext);
+  return {
+    cartData: await loadCartData(storefrontClient, request),
+    shopIdentity: context.get(shopIdentityContext),
+  };
+}
 
 export function meta() {
   return [
@@ -29,29 +57,41 @@ export function meta() {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const rootData = useRouteLoaderData<typeof loader>("root");
+  const cartData = rootData?.cartData;
+
   return (
     <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {rootData?.shopIdentity ? (
+          <ShopifyScripts
+            shop={rootData.shopIdentity}
+            i18n={{ country: "US", language: "EN", currency: "MAD" }}
+            routes={routeTemplates}
+          />
+        ) : null}
         <Meta />
         <Links />
       </head>
       <body>
         <MotionConfig reducedMotion="user">
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-accent focus:px-4 focus:py-2 focus:text-white"
-          >
-            Skip to content
-          </a>
-          <AnnouncementBar />
-          <Header />
-          <CartDrawer />
-          {children}
-          <Footer />
-          <ScrollRestoration />
-          <Scripts />
+          <CartProvider initialData={cartData}>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-accent focus:px-4 focus:py-2 focus:text-white"
+            >
+              Skip to content
+            </a>
+            <AnnouncementBar />
+            <Header />
+            <CartDrawer />
+            {children}
+            <Footer />
+            <ScrollRestoration />
+            <Scripts />
+          </CartProvider>
         </MotionConfig>
       </body>
     </html>

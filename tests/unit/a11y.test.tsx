@@ -1,8 +1,9 @@
 import axe from "axe-core";
+import { EMPTY_CART_DATA } from "@shopify/hydrogen";
 import { createRoutesStub } from "react-router";
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Header } from "~/components/layout/Header";
 import { ProductCard } from "~/components/commerce/ProductCard";
@@ -10,8 +11,8 @@ import { ProductGallery } from "~/components/commerce/ProductGallery";
 import { ComparisonTable } from "~/components/commerce/ComparisonTable";
 import { Newsletter } from "~/components/editorial/Newsletter";
 import { CartDrawer } from "~/components/commerce/CartDrawer";
+import { CartProvider } from "~/lib/cart";
 import { useUIStore } from "~/store/ui";
-import { useCartStore } from "~/store/cart";
 import type { Product } from "~/commerce/models/product";
 
 async function expectAccessible(container: HTMLElement) {
@@ -56,12 +57,19 @@ const comparisonProduct = {
 describe("accessibility", () => {
   beforeEach(() => {
     localStorage.clear();
-    useCartStore.getState().clear();
     useUIStore.getState().setCartOpen(false);
   });
 
   it("header has labelled controls and navigation", async () => {
-    const { container } = renderWithRouter(<Header />);
+    const { container } = renderWithRouter(
+      <CartProvider
+        initialData={
+          { cart: EMPTY_CART_DATA } as ComponentProps<typeof CartProvider>["initialData"]
+        }
+      >
+        <Header />
+      </CartProvider>,
+    );
     await expectAccessible(container);
   });
 
@@ -97,7 +105,15 @@ describe("accessibility", () => {
 
   it("cart dialog is labelled when open", async () => {
     useUIStore.getState().setCartOpen(true);
-    const { container } = renderWithRouter(<CartDrawer />);
+    const { container } = renderWithRouter(
+      <CartProvider
+        initialData={
+          { cart: EMPTY_CART_DATA } as ComponentProps<typeof CartProvider>["initialData"]
+        }
+      >
+        <CartDrawer />
+      </CartProvider>,
+    );
     await expectAccessible(container);
   });
 });

@@ -1,8 +1,8 @@
 import { Form, Link, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/products._index";
-import { productService } from "~/commerce/services/products.server";
-import { brands, collectionSeeds } from "~/commerce/adapters/local/catalog-overlay";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { ProductGrid } from "~/components/commerce/ProductGrid";
 import { Container } from "~/components/ui/Container";
 import { Button } from "~/components/ui/Button";
@@ -22,25 +22,43 @@ export function meta() {
   return [{ title: "Catalogue — AUREL" }];
 }
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const { products: productService, collections: collectionService } =
+    servicesFor(context.get(storefrontContext));
   const url = new URL(request.url);
   const category = url.searchParams.get("category") as CategoryId | null;
   const brand = url.searchParams.get("brand") ?? undefined;
   const sort = url.searchParams.get("sort") as ProductSortKey | null;
   const search = url.searchParams.get("q") ?? undefined;
 
-  const result = await productService.list({
-    first: 50,
-    category: category ?? undefined,
-    brand,
-    sortKey: sort ?? "featured",
-    search,
-  });
+  const [result, catalogue, realCollections] = await Promise.all([
+    productService.list({
+      first: 50,
+      category: category ?? undefined,
+      brand,
+      sortKey: sort ?? "featured",
+      search,
+    }),
+    productService.list({ first: 50 }),
+    collectionService.list(),
+  ]);
+
+  const brands = Array.from(
+    new Map(
+      catalogue.items.map((product) => [product.brandHandle, {
+        handle: product.brandHandle,
+        name: product.brand,
+      }]),
+    ).values(),
+  );
 
   return {
     total: result.items.length,
     products: result.items.map(toProductCardData),
-    collections: collectionSeeds,
+    collections: realCollections.map((collection) => ({
+      handle: collection.handle,
+      title: collection.title,
+    })),
     brands,
   };
 }
@@ -69,8 +87,8 @@ export default function ProductsIndex({ loaderData }: Route.ComponentProps) {
             </h1>
           </div>
           <p className="max-w-[46ch] text-muted md:col-span-4 md:col-start-9">
-            {total} sample {total === 1 ? "product" : "products"}. Brands and
-            specifications are fictional demonstration data.
+            {total} {total === 1 ? "product" : "products"} from the connected
+            Shopify catalogue. Prices and availability come from Shopify.
           </p>
         </header>
 

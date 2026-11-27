@@ -1,8 +1,8 @@
 import { Form, Link } from "react-router";
 
 import type { Route } from "./+types/search";
-import { productService } from "~/commerce/services/products.server";
-import { searchService } from "~/commerce/services/search.server";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { Container } from "~/components/ui/Container";
 import { Button } from "~/components/ui/Button";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -13,23 +13,26 @@ export function meta() {
   return [{ title: "Search — AUREL" }];
 }
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const { products: productService } = servicesFor(context.get(storefrontContext));
   const query = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   if (!query) return { query, products: [] };
 
-  const suggestions = await searchService.query(query, 12);
-  const matches = await productService.getManyByHandles(
-    suggestions.map((result) => result.handle),
-  );
-
-  return {
-    query,
-    products: matches.map(toProductCardData),
-  };
+  try {
+    // One catalog query is safer than one request per predictive suggestion.
+    const matches = await productService.list({ first: 50, search: query });
+    return {
+      query,
+      products: matches.items.map(toProductCardData),
+    };
+  } catch (error) {
+    console.error("Search failed", error);
+    return { query, products: [], failed: true };
+  }
 }
 
 export default function Search({ loaderData }: Route.ComponentProps) {
-  const { query, products } = loaderData;
+  const { query, products, failed } = loaderData;
 
   return (
     <section className="bg-canvas text-ink">
@@ -53,6 +56,12 @@ export default function Search({ loaderData }: Route.ComponentProps) {
             Search
           </Button>
         </Form>
+
+        {failed ? (
+          <p role="alert" className="mt-8 text-sm text-accent">
+            The catalogue is temporarily unavailable. Please try again.
+          </p>
+        ) : null}
 
         <div className="mt-14">
           {query ? (

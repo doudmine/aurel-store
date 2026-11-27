@@ -1,59 +1,83 @@
+import type { ComponentProps } from "react";
+import { EMPTY_CART_DATA, type CartData } from "@shopify/hydrogen";
 import { createRoutesStub } from "react-router";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { CartDrawer } from "~/components/commerce/CartDrawer";
-import { useCartStore } from "~/store/cart";
+import { CartProvider } from "~/lib/cart";
 import { useUIStore } from "~/store/ui";
 
-describe("CartDrawer", () => {
+const money = { amount: "199.99", currencyCode: "USD" };
+
+const cartWithLine: CartData = {
+  ...EMPTY_CART_DATA,
+  id: "gid://shopify/Cart/1",
+  checkoutUrl: "https://shop.example.com/checkout",
+  totalQuantity: 1,
+  cost: {
+    subtotalAmount: money,
+    totalAmount: money,
+    checkoutChargeAmount: money,
+  },
+  lines: {
+    nodes: [
+      {
+        id: "gid://shopify/CartLine/1",
+        quantity: 1,
+        cost: {
+          totalAmount: money,
+          subtotalAmount: money,
+          amountPerQuantity: money,
+          compareAtAmountPerQuantity: null,
+        },
+        merchandise: {
+          id: "gid://shopify/ProductVariant/1",
+          title: "Titanium",
+          product: { title: "Reference Monitor One", handle: "reference-monitor-one" },
+        },
+      },
+    ],
+  },
+};
+
+function renderDrawer(cart: CartData) {
+  const Stub = createRoutesStub([
+    {
+      path: "/",
+      Component: () => (
+        <CartProvider
+          initialData={
+            { cart } as ComponentProps<typeof CartProvider>["initialData"]
+          }
+        >
+          <CartDrawer />
+        </CartProvider>
+      ),
+    },
+  ]);
+  return render(<Stub initialEntries={["/"]} />);
+}
+
+describe("CartDrawer (Hydrogen cart)", () => {
   beforeEach(() => {
-    localStorage.clear();
-    useCartStore.getState().clear();
     useUIStore.getState().setCartOpen(true);
   });
 
-  it("shows cart lines, quantity and subtotal", () => {
-    useCartStore.getState().add({
-      productHandle: "speaker",
-      variantId: "variant-1",
-      title: "Reference Monitor One",
-      variantTitle: "Titanium",
-      imageUrl: null,
-      unitPrice: { amount: 1299, currencyCode: "USD" },
-      quantity: 1,
-      available: true,
-    });
-
-    const Stub = createRoutesStub([
-      { path: "/", Component: () => <CartDrawer /> },
-    ]);
-    render(<Stub initialEntries={["/"]} />);
+  it("shows Shopify cart lines, subtotal and checkout link", () => {
+    renderDrawer(cartWithLine);
 
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Cart (1)");
     expect(screen.getByText("Reference Monitor One")).toBeInTheDocument();
-    expect(screen.getAllByText("$1,299")).toHaveLength(2);
-    expect(screen.getByText("Proceed to checkout")).toBeInTheDocument();
+    expect(screen.getAllByText("$199.99").length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "Proceed to checkout" })).toHaveAttribute(
+      "href",
+      "https://shop.example.com/checkout",
+    );
   });
 
-  it("removes a line and shows the empty state", () => {
-    useCartStore.getState().add({
-      productHandle: "speaker",
-      variantId: "variant-2",
-      title: "Speaker",
-      variantTitle: "Default",
-      imageUrl: null,
-      unitPrice: { amount: 100, currencyCode: "USD" },
-      quantity: 1,
-      available: true,
-    });
-
-    const Stub = createRoutesStub([
-      { path: "/", Component: () => <CartDrawer /> },
-    ]);
-    render(<Stub initialEntries={["/"]} />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Remove Speaker" }));
+  it("shows an empty state without a cart", () => {
+    renderDrawer(EMPTY_CART_DATA);
     expect(screen.getByText("Your cart is empty.")).toBeInTheDocument();
   });
 });

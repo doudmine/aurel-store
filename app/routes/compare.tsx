@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 
 import type { Route } from "./+types/compare";
-import { productService } from "~/commerce/services/products.server";
-import { brandName } from "~/commerce/adapters/local/catalog-overlay";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { MAX_COMPARISON_ITEMS } from "~/store/comparison";
 import { Container } from "~/components/ui/Container";
 import { Breadcrumbs } from "~/components/ui/Breadcrumbs";
@@ -15,14 +15,15 @@ export function meta() {
   return [{ title: "Compare — AUREL" }];
 }
 
-export async function loader() {
+export async function loader({ context }: Route.LoaderArgs) {
+  const { products: productService } = servicesFor(context.get(storefrontContext));
   const catalogue = await productService.list({ first: 50 });
   return {
     products: catalogue.items,
     options: catalogue.items.map((product) => ({
       handle: product.handle,
       title: product.title,
-      brand: brandName(product.brandHandle),
+      brand: product.brand,
     })),
   };
 }

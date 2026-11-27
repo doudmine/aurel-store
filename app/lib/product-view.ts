@@ -1,6 +1,5 @@
 import type { ProductCardData } from "~/components/commerce/ProductCard";
 import type { Product } from "~/commerce/models/product";
-import { brandName } from "~/commerce/adapters/local/catalog-overlay";
 import { imageSrcSet } from "~/lib/images";
 import { formatMoney } from "~/lib/money";
 
@@ -12,10 +11,10 @@ export function toProductCardData(product: Product): ProductCardData {
   return {
     handle: product.handle,
     title: product.title,
-    vendor: brandName(product.brandHandle),
+    vendor: product.brand,
     price: formatMoney(product.price.min),
     available: product.available,
-    badge: product.specsSource === "sample-overlay" ? "Sample specs" : undefined,
+    badge: undefined,
     image: {
       src: image?.url ?? "",
       alt: image?.altText ?? product.title,

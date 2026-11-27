@@ -9,5 +9,5 @@ export type Collection = {
   image: ProductImage | null;
   productCount: number;
   sourceCollectionHandles: string[];
-  isSampleData: true;
+  isSampleData: boolean;
 };

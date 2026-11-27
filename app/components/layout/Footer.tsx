@@ -44,8 +44,8 @@ export function Footer() {
         <hr className="aurel-rule my-12" />
 
         <div className="flex flex-col gap-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {brand.name}. A fictional audio house.</p>
-          <p>{brand.founded} · Sample catalogue for demonstration only.</p>
+          <p>© {new Date().getFullYear()} {brand.name}. The art of listening.</p>
+          <p>{brand.founded} · Powered by Shopify.</p>
         </div>
       </Container>
     </footer>

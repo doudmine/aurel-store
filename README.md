@@ -1,20 +1,20 @@
 # AUREL
 
-A premium high-fidelity audio storefront, built as a React Router framework-mode
-application with a deliberate migration path to Shopify Hydrogen.
-
-**Phase 7 — Quality assurance and delivery complete.** Typecheck, 85 unit /
-integration tests, production build, bundle budget, accessibility, responsive
-and error-handling audits all pass. See `docs/qa-report.md` for results and
-known limitations.
+Premium high-fidelity storefront built with React Router framework mode and
+Shopify Hydrogen 2026.10.3, connected to a real Shopify store through the
+Storefront API.
 
 ## Requirements
 
-- **Node.js ≥ 22.22.0** (React Router 8 requirement). An `.nvmrc` is provided.
-- npm 12+ (or a compatible package manager).
+- Node.js `>=22.22.0` (`.nvmrc`), npm 12+.
+- A Shopify store with a public Storefront API token (Headless/Hydrogen channel)
+  and `unauthenticated_read_product_listings`, `unauthenticated_read_product_inventory`,
+  `unauthenticated_read_product_tags`, `unauthenticated_read_checkouts` and
+  `unauthenticated_write_checkouts` permissions.
 
 ```bash
-nvm use          # selects 22.23.4 from .nvmrc
+nvm use
+cp .env.example .env   # then fill in real values locally; never commit .env
 npm install
 ```
 
@@ -22,71 +22,57 @@ npm install
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Development server (SSR enabled) |
+| `npm run dev` | Development server (SSR + Hydrogen middleware) |
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
-| `npm run typecheck` | `react-router typegen` followed by `tsc` |
-| `npm test` | Vitest unit/integration suite (incl. axe-core accessibility checks) |
-| `npm run test:watch` | Vitest in watch mode |
-| `npm run audit:bundle` | Client JavaScript gzip budget check (run after build) |
-
-**Testing decision:** this project does not use Playwright. Verification uses
-Vitest + Testing Library, recorded GraphQL fixtures, and manual dev/production
-server checks.
+| `npm run typecheck` | Route typegen, TypeScript and `hydrogen gql check` |
+| `npm test` | Vitest unit/integration suite with mocked GraphQL |
+| `npm run audit:bundle` | Client JavaScript gzip budget |
+| `npm run seed:catalog` | One-off Admin API catalogue seeding |
+| `npm run seed:catalog:dry` | Preview seeding without API calls |
+| `npm run verify:storefront` | Live read-only Hydrogen query against the store |
 
 ## Architecture
 
 ```
-app/
-  routes.ts / root.tsx            React Router framework config + shell
-  commerce/
-    models/                       Provider-independent TypeScript models
-    adapters/types.ts             CommerceAdapter interfaces
-    adapters/mock-shop/           GraphQL client, queries, normalizers
-    adapters/local/               Fictional AUREL brands, specs, collections
-    services/                     Route-facing services; cart/wishlist helpers
-  store/                          Zustand stores with localStorage persistence
-  styles/tokens.css               All raw colour, type and spacing tokens
-  lib/env.server.ts               Single server-only environment abstraction
+React Router loaders/actions
+        ↓
+commerce/services/* (request-scoped)
+        ↓
+CommerceAdapter interface
+        ↓
+Shopify Hydrogen adapter → Storefront API 2026-10
+        ↓
+internal TypeScript models → AUREL UI
 ```
 
-### Commerce data flow
+- Storefront client is created per request in root middleware and shared via
+  React Router context (`app/lib/context.ts`).
+- Hydrogen request handlers own `/api/cart`, `/checkout` and cart permalinks.
+- The cart is managed by Hydrogen `CartProvider`/`useCart`/`useCartForm`; there
+  is no competing local cart. Checkout uses the real `cart.checkoutUrl`.
+- Products, collections, variants, prices, images and availability come from
+  Shopify. Audio specifications are read from Shopify metafields when present.
+- Wishlist, comparison, the system builder, journal, guides and editorial pages
+  remain local, but reference real Shopify handles.
+- No Playwright. Tests use Vitest, axe-core and mocked GraphQL responses; live
+  verification is a separate explicit script.
 
-```
-Route loader → commerce service → CommerceAdapter → MockShopAdapter
-                                      ↓
-                         normalized internal models → UI
-```
+## Configuration
 
-- Catalogue source: `https://audio.mock.shop/api` (configurable with
-  `MOCK_SHOP_API_URL`). No credentials are required for the sample catalogue.
-  If the service times out, a recorded local fallback keeps the storefront
-  working with the same sample data.
-- All products, brands, collections, editorial content and audio specifications
-  are **fictional sample data**. mock.shop supplies one vendor ("Sonic Haven")
-  and four source collections; the AUREL overlay maps these into six
-  collections and nine brands.
-- Specifications are never invented for identifiable real products. They live
-  in `app/commerce/adapters/local/specs.sample.ts`, are flagged as illustrative,
-  and products without a record report `specsSource: "none"`.
-- Cart, wishlist and comparison are local-only and persisted in `localStorage`.
-  Checkout will be simulated in a later phase: no payments or real orders.
-
-### Replacing the adapter for Hydrogen
-
-`app/commerce/index.ts` is the single composition root. A future Shopify
-Storefront adapter can be swapped in there without changing route modules,
-models, stores or UI components. See `docs/hydrogen-migration.md` once written.
+See `.env.example`. `PUBLIC_STORE_DOMAIN`, `PUBLIC_STOREFRONT_API_TOKEN`,
+`PUBLIC_STOREFRONT_ID`, `SHOP_ID` and `STOREFRONT_API_VERSION` are required for
+the storefront. Admin credentials (`SHOPIFY_CLIENT_ID`/`SHOPIFY_CLIENT_SECRET`
+or `ADMIN_API_TOKEN`) are used **only** by `npm run seed:catalog` and are never
+imported by application code.
 
 ## Documentation
 
-- `docs/architecture.md` — layers, routes and state boundaries.
-- `docs/commerce-adapters.md` — adapter contract and swap point.
-- `docs/hydrogen-migration.md` — future migration checklist.
-- `docs/compatibility-rules.md` — system-builder rules.
-- `docs/motion.md` — motion architecture and reduced-motion policy.
-- `docs/qa-report.md` — Phase 7 results and known limitations.
+- `docs/architecture.md`
+- `docs/commerce-adapters.md`
+- `docs/hydrogen-migration.md`
+- `docs/compatibility-rules.md`
+- `docs/motion.md`
+- `docs/qa-report.md`
 
-## Notes
-
-The dev-only `/design-system` route returns 404 in production.
+**Never commit real tokens.** Rotate credentials that were shared in chat.

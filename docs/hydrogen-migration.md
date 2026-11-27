@@ -1,31 +1,35 @@
-# Hydrogen migration notes (working draft)
+# Hydrogen integration (completed)
 
-React Router framework mode is already in use, so most of the application is
-structurally compatible with Hydrogen 2026.10+.
+Hydrogen 2026.10.3 is integrated into the existing React Router framework-mode
+app. It is used as a server-handler library, not as a replacement framework.
 
-## Carries over unchanged
+## Integrated
 
-- `app/routes.ts`, route modules, nested layouts and loaders/actions.
-- `app/commerce/models/*` and `app/commerce/adapters/types.ts`.
-- All UI components, design tokens and motion utilities.
-- Wishlist, comparison and UI stores.
+- `@shopify/hydrogen` + `hydrogen gql check` in `typecheck`.
+- `createShopifyRequestContext()` and `createStorefrontClient()` per request.
+- Root middleware with `handleShopifyRoutes()` / `handleShopifyRedirects()` and
+  `applyResponseHeaders()`.
+- Route templates manifest (`productInCollection` only).
+- Typed `gql()` queries with fragment composition and `StorefrontApi` types.
+- Hydrogen cart handlers, provider, forms, pending/error state and real
+  `checkoutUrl`.
+- `ShopifyScripts` for cart standard actions and analytics bus.
+- Real Shopify catalog for products, collections, variants, search and metafields.
 
-## Must change at migration time
+## Not installed
 
-1. Install `@shopify/hydrogen` (2026.10+) and MiniOxygen; add the `oxygen()`
-   Vite plugin and `ssr.optimizeDeps.include` React interop settings.
-2. Replace `MockShopAdapter` in `app/commerce/index.ts` with a Shopify
-   Storefront adapter. No UI changes should be needed.
-3. Add root middleware that creates a request-scoped Storefront client, runs
-   Hydrogen route handlers, sets router context, applies response headers and
-   handles Shopify redirects.
-4. Add an Oxygen `server.ts` entry and a final splat route.
-5. Replace the local cart store with Hydrogen cart handlers and a server-backed
-   cart, keeping the `useCart()` hook surface stable.
-6. Replace fictional brand/spec/editorial overlays with real Shopify data.
-7. Replace the simulated checkout with the real Shopify checkout flow.
+`@shopify/mini-oxygen`, `@shopify/hydrogen-react`, Wrangler, Cloudflare config,
+customer accounts. None are required for this scope.
 
-## Current constraints
+## Configuration
 
-No Hydrogen, Oxygen, Cloudflare or deployment packages are installed in this
-prototype. Environment access is isolated in `app/lib/env.server.ts`.
+Copy `.env.example` to `.env` and set `PUBLIC_STORE_DOMAIN`,
+`PUBLIC_STOREFRONT_API_TOKEN`, `PUBLIC_STOREFRONT_ID`, `SHOP_ID` and
+`STOREFRONT_API_VERSION`. Admin credentials are only for the one-off seed script.
+
+## Remaining work for a real launch
+
+- Replace seeded sample products with the merchant's real catalogue.
+- Define audio metafield definitions in the store if richer specs are needed.
+- Configure customer accounts and consent if required.
+- Add deployment configuration in a separate phase.

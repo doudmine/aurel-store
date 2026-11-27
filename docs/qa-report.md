@@ -1,69 +1,54 @@
-# Quality assurance report — Phase 7
+# Quality assurance report — Hydrogen integration
 
-## Automated checks
+## Automated checks (actually executed)
 
-| Check | Command | Result |
-| --- | --- | --- |
-| Route type generation + TypeScript | `npm run typecheck` | Pass |
-| Unit / integration suite | `npm test` | 25 files, 89 tests passing |
-| Production build | `npm run build` | Pass (client + SSR) |
-| Bundle budget | `npm run audit:bundle` | 248 kB gzip total across all chunks, under 300 kB budget |
-| Dependency audit | included in `npm test` | No Playwright, Hydrogen, Oxygen, Cloudflare or 3D packages |
-| Responsive class audit | included in `npm test` | Mobile-first grid, breakpoints and gutter tokens present |
-| Image delivery audit | included in `npm test` | Fonts self-hosted; reusable images lazy-loaded with stable dimensions |
-| Accessibility | included in `npm test` | axe-core WCAG 2.0/2.1 A/AA checks on six key component compositions; zero violations |
-| Colour contrast | included in `npm test` | All token pairs used for text meet AA; raw hex confined to tokens.css |
-| Error boundaries | included in `npm test` | Catch-all 404 and root boundary render recovery links |
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` (typegen + tsc + `hydrogen gql check --fail-on-warn`) | Pass |
+| `npm test` | 21 files, 64 tests passing |
+| `npm run build` | Pass (client + SSR) |
+| `npm run audit:bundle` | 266 kB gzip total across chunks (300 kB budget) |
+| `npm run verify:storefront` | Live Hydrogen query returned shop `aurel` |
+| `npm run seed:catalog` | 30 products, 6 collections, 9 brands, 12 metafield definitions seeded |
 
-## HTTP smoke (production server)
+## Live store verification
 
-All 28 checked paths returned the expected status:
+- Storefront API 2026-10 responded 200 with the public token.
+- 30 published products and 7 collections (6 AUREL collections + `frontpage`);
+  `frontpage` is filtered out by the adapter.
+- Real variants, SKUs, prices (MAD), images and `availableForSale` values returned.
+- Product metafields (`custom.*`, including audio specs) readable via Storefront API.
 
-- 200 for every intended route, including filter/sort query variants.
-- 404 for unknown product, collection, brand and article slugs, unknown paths,
-  and the dev-only `/design-system` route in production.
-- Checkout action: valid submission → 302 to confirmation with a demo
-  reference; invalid fields → 400 with field errors; empty cart → 400.
+## Browser verification (Chromium, dev server)
 
-## Browser verification and fixes (post-delivery pass)
+- All 18 checked routes rendered without console errors; unknown path returned a 404.
+- Homepage, catalogue, collection, brand and search pages showed real Shopify data.
+- Product detail showed real variant options and a real Shopify variant GID.
+- Add to cart updated the Hydrogen cart; cart drawer and `/cart` showed real
+  Shopify line items, subtotal and a real `cart.checkoutUrl`.
+- Quantity increase and line removal worked through Hydrogen cart forms.
+- `ShopifyScripts` standard-actions script loaded and enabled cart mutations.
+- `/checkout` was handled by Hydrogen and redirected to the Shopify store.
 
-A real Chromium session was used to re-check the running dev server. This found
-and fixed three issues:
+## Known limitation (store configuration)
 
-1. **Invisible text in dark sections.** Tailwind v4 resolves
-   `--color-*: var(--aurel-*)` at `:root`, so `data-theme="dark"` overrides did
-   not reach semantic utilities. Dark themes now re-bind `--color-*` inside
-   `[data-theme="dark"]`, and dark sections use `text-ink` for foreground text.
-   A regression test asserts the re-binding.
-2. **500 errors when mock.shop times out.** The GraphQL transport now falls
-   back to a recorded local catalogue (`app/commerce/adapters/mock-shop/fallback/`)
-   on timeout or GraphQL failure, so routes keep working offline.
-3. **Content hidden before scroll reveals fire.** GSAP reveals now use
-   `immediateRender: false`, and the route-entry effect is CSS-only, so content
-   is never left invisible by an animation state.
+The store is currently **password protected**. Visiting `/checkout` redirected
+to `https://aurel-cxfwrvnt.myshopify.com/password`, so a real order cannot be
+completed until password protection is removed for the storefront/checkout
+domain. This is not an application issue; no checkout was bypassed or simulated.
 
-Verified in-browser after the fixes: homepage, catalogue, product detail,
-collections, builder and checkout all render with no console errors; add-to-cart,
-cart drawer, Escape dismissal, mobile menu and the full checkout → confirmation
-flow work end to end.
+## Test boundaries
 
-## Known limitations
+- Tests mock GraphQL responses through a Hydrogen client with injected `fetch`;
+  no test depends on live network availability.
+- axe-core runs in jsdom; contrast is verified mathematically against tokens.
+- No Playwright, no device lab, no Lighthouse field run (per project decision).
+- Customer accounts were intentionally not implemented.
 
-- **No browser automation:** Playwright is deliberately not used. axe-core runs
-  in jsdom, and contrast is verified mathematically against tokens; a real
-  browser axe/Lighthouse run and manual device testing are still recommended.
-- **Responsive verification** is a static audit of breakpoints and layout
-  primitives plus manual review; no visual regression or device-lab run was
-  performed.
-- **Performance audit** is a bundle-size budget and asset-attribute audit, not
-  a Lighthouse field audit.
-- **Data remains fictional:** mock.shop supplies the catalogue; brands, specs,
-  collections and articles are sample overlays. Checkout is simulated.
+## Security
 
-## Residual risks
-
-- React Router 8 is a recent major; pinned to 8.5.3.
-- TypeScript is pinned to 5.9.3 rather than the newest 7.x to avoid tooling risk.
-- mock.shop availability and image CDN are external dependencies.
-- Hydrogen migration requires the changes listed in
-  `docs/hydrogen-migration.md`; none of those packages are installed yet.
+- No credentials are committed. `.env` is gitignored; `.env.example` contains
+  placeholders only.
+- Admin credentials are used only by the one-off seed script.
+- Private/client secrets were never printed in logs or reports. They were shared
+  in chat earlier and should be rotated at project end as agreed.

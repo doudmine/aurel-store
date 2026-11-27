@@ -7,6 +7,7 @@ const product = {
   handle: "speaker-one",
   title: "Speaker One",
   brandHandle: "northline-audio",
+  brand: "Northline Audio",
   available: true,
   price: { min: { amount: 1299, currencyCode: "USD" } },
   images: [
@@ -28,11 +29,11 @@ describe("toProductCardData", () => {
     expect(card.vendor).toBe("Northline Audio");
     expect(card.price).toBe("$1,299");
     expect(card.available).toBe(true);
-    expect(card.badge).toBe("Sample specs");
+    expect(card.badge).toBeUndefined();
     expect(card.image.srcSet).toContain("width=800");
   });
 
-  it("omits the badge when no sample specs exist", () => {
+  it("does not label cards with fictional sample badges", () => {
     const card = toProductCardData({
       ...product,
       specsSource: "none",

@@ -2,7 +2,8 @@ import { Link } from "react-router";
 import { X } from "lucide-react";
 
 import type { Route } from "./+types/wishlist";
-import { productService } from "~/commerce/services/products.server";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { Container } from "~/components/ui/Container";
 import { Breadcrumbs } from "~/components/ui/Breadcrumbs";
 import { EmptyState } from "~/components/ui/EmptyState";
@@ -15,7 +16,8 @@ export function meta() {
   return [{ title: "Wishlist — AUREL" }];
 }
 
-export async function loader() {
+export async function loader({ context }: Route.LoaderArgs) {
+  const { products: productService } = servicesFor(context.get(storefrontContext));
   const catalogue = await productService.list({ first: 50 });
   return { products: catalogue.items.map(toProductCardData) };
 }

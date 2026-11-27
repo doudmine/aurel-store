@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Link, isRouteErrorResponse } from "react-router";
 
 import type { Route } from "./+types/products.$handle";
-import { productService } from "~/commerce/services/products.server";
-import { cartService } from "~/commerce/services/cart.client";
-import { brandName } from "~/commerce/adapters/local/catalog-overlay";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
+import { useCartForm } from "~/lib/cart";
+import { useUIStore } from "~/store/ui";
 import type { AudioSpecs, Product } from "~/commerce/models/product";
 import { ProductGallery } from "~/components/commerce/ProductGallery";
 import { VariantSelector } from "~/components/commerce/VariantSelector";
@@ -51,7 +52,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, context }: Route.LoaderArgs) {
+  const { products: productService } = servicesFor(context.get(storefrontContext));
   const product = await productService.getByHandle(params.handle);
   if (!product) {
     throw new Response("Product not found", { status: 404 });
@@ -61,7 +63,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 
   return {
     product,
-    brand: brandName(product.brandHandle),
+    brand: product.brand,
     features: featuresFromHtml(product.descriptionHtml),
     related: related.map(toProductCardData),
   };
@@ -76,9 +78,10 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
     initialSelection,
   );
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
   const comparison = useComparison();
   const wishlist = useWishlist();
+  const { formProps, register } = useCartForm();
+  const setCartOpen = useUIStore((state) => state.setCartOpen);
 
   const matchingVariant =
     product.variants.find((variant) =>
@@ -89,12 +92,6 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
 
   const selectOption = (name: string, value: string) => {
     setSelected((current) => ({ ...current, [name]: value }));
-    setAdded(false);
-  };
-
-  const addToCart = () => {
-    if (!matchingVariant) return;
-    setAdded(cartService.addProduct(product, matchingVariant, quantity));
   };
 
   const specEntries = product.specs
@@ -142,25 +139,32 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
               />
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            <form
+              {...formProps({ beforeSubmit: () => setCartOpen(true) })}
+              className="mt-10 flex flex-wrap items-center gap-4"
+            >
               <QuantitySelector value={quantity} onChange={setQuantity} />
+              <input
+                type="hidden"
+                {...register("merchandiseId", { value: matchingVariant?.id ?? "" })}
+              />
+              <input
+                type="hidden"
+                {...register("quantity", { value: quantity })}
+              />
               <Button
-                onClick={addToCart}
+                {...register("add")}
                 disabled={!product.available || !matchingVariant?.available}
                 size="lg"
               >
                 Add to cart
               </Button>
-            </div>
+            </form>
 
-            {added ? (
-              <p aria-live="polite" className="mt-5 text-sm text-accent">
-                Added to your cart.{" "}
-                <Link to="/cart" className="underline underline-offset-4">
-                  View cart
-                </Link>
-              </p>
-            ) : null}
+            <p className="mt-3 text-xs text-muted">
+              Your cart is managed by Shopify. Opening the drawer shows the
+              live cart.
+            </p>
 
             <div className="mt-5 flex flex-wrap gap-6">
               <button
@@ -214,8 +218,8 @@ export default function ProductDetail({ loaderData }: Route.ComponentProps) {
               {specEntries.length > 0 ? (
                 <>
                   <p className="mb-8 max-w-[52ch] text-xs text-muted">
-                    Illustrative sample specifications. These values are
-                    fictional and are not measurements of a real product.
+                    Specifications are read from Shopify metafields supplied
+                    for this catalogue. Missing values are never inferred.
                   </p>
                   <dl className="divide-y divide-line border-y border-line">
                     {specEntries.map(([key, value]) => (

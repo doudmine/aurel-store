@@ -1,7 +1,6 @@
-import { commerce } from "~/commerce";
 import type { CommerceAdapter } from "~/commerce/adapters/types";
 
-export function createProductService(adapter: CommerceAdapter = commerce) {
+export function createProductService(adapter: CommerceAdapter) {
   return {
     list: adapter.products.list,
     getByHandle: adapter.products.getByHandle,
@@ -9,5 +8,3 @@ export function createProductService(adapter: CommerceAdapter = commerce) {
     getRelated: adapter.products.getRelated,
   };
 }
-
-export const productService = createProductService();

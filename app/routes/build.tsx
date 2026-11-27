@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { Route } from "./+types/build";
-import { productService } from "~/commerce/services/products.server";
-import { cartService } from "~/commerce/services/cart.client";
-import { brandName } from "~/commerce/adapters/local/catalog-overlay";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
+import { useCartForm } from "~/lib/cart";
 import {
   evaluateSystem,
   SYSTEM_SLOTS,
@@ -19,7 +19,8 @@ export function meta() {
   return [{ title: "System builder — AUREL" }];
 }
 
-export async function loader() {
+export async function loader({ context }: Route.LoaderArgs) {
+  const { products: productService } = servicesFor(context.get(storefrontContext));
   const catalogue = await productService.list({ first: 50 });
   return {
     products: catalogue.items,
@@ -50,6 +51,8 @@ export default function Build({ loaderData }: Route.ComponentProps) {
     Partial<Record<SystemSlot, string>>
   >({});
   const [added, setAdded] = useState(0);
+  const formRefs = useRef<Array<HTMLFormElement | null>>([]);
+  const { formProps, register } = useCartForm();
 
   const byHandle = new Map<string, Product>(
     loaderData.products.map((product) => [product.handle, product]),
@@ -82,7 +85,8 @@ export default function Build({ loaderData }: Route.ComponentProps) {
   };
 
   const addSystem = () => {
-    setAdded(cartService.addProducts(selectedProducts));
+    formRefs.current.forEach((form) => form?.requestSubmit());
+    setAdded(selectedProducts.length);
   };
 
   return (
@@ -146,7 +150,7 @@ export default function Build({ loaderData }: Route.ComponentProps) {
                       <div className="mt-5 grid gap-4 text-sm sm:grid-cols-12">
                         <div className="sm:col-span-5">
                           <p className="text-muted">
-                            {brandName(product.brandHandle)}
+                            {product.brand}
                           </p>
                           <p className="mt-1 font-medium">{product.title}</p>
                         </div>
@@ -235,6 +239,26 @@ export default function Build({ loaderData }: Route.ComponentProps) {
               </p>
             </div>
           </aside>
+        </div>
+
+        <div className="hidden" aria-hidden="true">
+          {selectedProducts.map((product, index) => {
+            const variant = product.variants.find((item) => item.available);
+            if (!variant) return null;
+            return (
+              <form
+                key={product.id}
+                ref={(element) => {
+                  formRefs.current[index] = element;
+                }}
+                {...formProps()}
+              >
+                <input type="hidden" {...register("merchandiseId", { value: variant.id })} />
+                <input type="hidden" {...register("quantity", { value: 1 })} />
+                <button type="submit" {...register("add")} />
+              </form>
+            );
+          })}
         </div>
       </Container>
     </section>

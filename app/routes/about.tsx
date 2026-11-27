@@ -36,7 +36,7 @@ export default function About() {
             listening.
           </>
         }
-        description="AUREL is a fictional contemporary audio house: part engineering study, part editorial project, entirely devoted to the art of listening."
+        description="AUREL is a contemporary audio house: part engineering study, part editorial project, entirely devoted to the art of listening."
         primaryAction={{ label: "Explore the catalogue →", to: "/products" }}
       />
 
@@ -53,10 +53,9 @@ export default function About() {
                 specifications and guidance that admits what it does not know.
               </p>
               <p>
-                This site is a design prototype. The catalogue comes from a
-                mock Shopify Storefront, and every brand, specification and
-                article is fictional sample content created to explore the
-                experience.
+                Products, collections, prices and availability come from the
+                connected Shopify store through the Storefront API. Editorial
+                articles remain an independent part of the AUREL experience.
               </p>
             </div>
           </div>

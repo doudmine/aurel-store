@@ -1,10 +1,7 @@
-import { commerce } from "~/commerce";
 import type { CommerceAdapter } from "~/commerce/adapters/types";
 
-export function createSearchService(adapter: CommerceAdapter = commerce) {
+export function createSearchService(adapter: CommerceAdapter) {
   return {
     query: adapter.search.query,
   };
 }
-
-export const searchService = createSearchService();

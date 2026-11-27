@@ -1,7 +1,8 @@
 import { isRouteErrorResponse, Link } from "react-router";
 
 import type { Route } from "./+types/collections.$handle";
-import { collectionService } from "~/commerce/services/collections.server";
+import { servicesFor } from "~/lib/commerce.server";
+import { storefrontContext } from "~/lib/context";
 import { Container } from "~/components/ui/Container";
 import { Breadcrumbs } from "~/components/ui/Breadcrumbs";
 import { ProductGrid } from "~/components/commerce/ProductGrid";
@@ -17,7 +18,9 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, context }: Route.LoaderArgs) {
+  const { collections: collectionService } =
+    servicesFor(context.get(storefrontContext));
   const collection = await collectionService.getByHandle(params.handle);
   if (!collection) throw new Response("Collection not found", { status: 404 });
 

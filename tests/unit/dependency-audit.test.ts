@@ -11,11 +11,11 @@ const allDependencies = {
 };
 
 describe("dependency discipline", () => {
-  it("does not install the deferred migration or 3D stack", () => {
+  it("uses Hydrogen but not deployment, browser-automation or 3D stacks", () => {
+    expect(allDependencies).toHaveProperty("@shopify/hydrogen");
     for (const forbidden of [
       "playwright",
       "@playwright/test",
-      "@shopify/hydrogen",
       "@shopify/hydrogen-react",
       "@shopify/mini-oxygen",
       "wrangler",
